@@ -33,7 +33,7 @@ struct FrequencyPickerSheet: View {
             .listStyle(.plain)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("sheet_title_frequency")
+                    Text("Frequency")
                         .font(Theme.TypeScale.title)
                         .foregroundStyle(Theme.baseBlack)
                 }

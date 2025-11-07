@@ -22,7 +22,7 @@ struct ServicePickerSheet: View {
             .toolbar {
                 // Center title
                 ToolbarItem(placement: .principal) {
-                    Text("sheet_title_services")
+                    Text("Services")
                         .font(Theme.TypeScale.title)
                         .foregroundStyle(Theme.baseBlack)
                 }
@@ -33,12 +33,14 @@ struct ServicePickerSheet: View {
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
+            .listRowBackground(Theme.surface)
         }
     }
 
     // MARK: - List
     @ViewBuilder
     private var serviceList: some View {
+        
         List(viewModel.filteredServices) { item in
             ServiceRow(
                 item: item,
@@ -52,9 +54,14 @@ struct ServicePickerSheet: View {
                 bottom: 10,
                 trailing: Theme.Metrics.Layout.genericPadding
             ))
-            .listRowSeparator(.visible)
+            .listRowSeparator(.visible, edges: .bottom)
+            .alignmentGuide(.listRowSeparatorLeading) { d in d[.leading] }
+            .alignmentGuide(.listRowSeparatorTrailing) { d in
+                d[.trailing]}
+            
         }
         .listStyle(.plain)
+        
     }
 }
 
@@ -91,6 +98,5 @@ private struct ServiceRow: View {
             }
         }
         .frame(height: Theme.Metrics.Row.listHeight)
-        .background(Theme.surface)
     }
 }

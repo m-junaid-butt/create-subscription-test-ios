@@ -29,7 +29,7 @@ struct CategoryPickerSheet: View {
             .listStyle(.plain)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("label_category")
+                    Text("Category")
                         .font(Theme.TypeScale.title)
                         .foregroundStyle(Theme.baseBlack)
                 }

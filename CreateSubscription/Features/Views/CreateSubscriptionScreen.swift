@@ -9,11 +9,12 @@ import SwiftUI
 
 struct CreateSubscriptionScreen: View {
     @StateObject var viewModel: CreateSubscriptionViewModel
-
+    @State private var serviceSheetSelection: PresentationDetent = .large
+    
     init(viewModel: CreateSubscriptionViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
-
+    
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
@@ -51,11 +52,19 @@ struct CreateSubscriptionScreen: View {
                 }
             }
             
-            // ServicesPicker sheet
             .sheet(isPresented: $viewModel.showServicePicker) {
                 ServicePickerSheet(viewModel: viewModel)
-                    .presentationDetents([.medium, .large])
+                    .presentationDetents(
+                        [.height(serviceSheetHeight), .large],
+                        selection: $serviceSheetSelection
+                    )
                     .presentationDragIndicator(.visible)
+                // Force initial detent when the sheet opens
+                    .onAppear { serviceSheetSelection = .height(serviceSheetHeight) }
+                // Keep the height in sync as search filtering changes row count
+                    .onChange(of: viewModel.filteredServices.count) {
+                        serviceSheetSelection = .height(serviceSheetHeight)
+                    }
             }
             
             // CategoryPicker sheet
@@ -90,12 +99,19 @@ struct CreateSubscriptionScreen: View {
         }
     }
     
+    private var serviceSheetHeight: CGFloat {
+        let chrome: CGFloat = 240
+        let rows = CGFloat(viewModel.filteredServices.count)
+        let target = rows * Theme.Metrics.Row.listHeight + chrome
+        return min(target, 560)
+    }
+    
     private var frequencyDetent: PresentationDetent {
         let rows = CGFloat(viewModel.frequencies.count)
         let estimated = rows * Theme.Metrics.Row.listHeight + 120
         return .height(min(estimated, 320))
     }
-
+    
     private var serviceCard: some View {
         ServiceCard(
             title: viewModel.serviceName.isEmpty ? "Choose a service" : viewModel.serviceName,
@@ -105,7 +121,7 @@ struct CreateSubscriptionScreen: View {
             viewModel.openServicePicker()
         }
     }
-
+    
     private var detailsSection: some View {
         VStack(spacing: Theme.Metrics.Row.gap) {
             // Name -> opens Services
@@ -121,18 +137,18 @@ struct CreateSubscriptionScreen: View {
             }
             .contentShape(Rectangle())
             .onTapGesture { viewModel.openServicePicker() }
-
+            
             insetDivider
-
+            
             // Amount
             row(label: "Amount") {
                 Text(viewModel.amountDisplay)
                     .foregroundStyle(Theme.text)
                     .underline(true, color: Theme.text)
             }
-
+            
             insetDivider
-
+            
             row(label: "Category") {
                 HStack(spacing: 6) {
                     Image("imgRefreshCategory")
@@ -153,7 +169,7 @@ struct CreateSubscriptionScreen: View {
         .background(Theme.surface)
         .clipShape(RoundedRectangle(cornerRadius: Theme.Metrics.Layout.sectionRadius, style: .continuous))
     }
-
+    
     private var dateFrequencySection: some View {
         VStack(spacing: Theme.Metrics.Row.gap) {
             row(label: "Start Date") {
@@ -167,9 +183,9 @@ struct CreateSubscriptionScreen: View {
             }
             .contentShape(Rectangle())
             .onTapGesture { viewModel.openDatePicker()}
-
+            
             insetDivider
-
+            
             row(label: "Frequency") {
                 HStack(spacing: 6) {
                     Text(viewModel.frequency)
@@ -182,9 +198,9 @@ struct CreateSubscriptionScreen: View {
             }
             .contentShape(Rectangle())
             .onTapGesture { viewModel.openFrequencyPicker() }
-
+            
             insetDivider
-
+            
             HStack {
                 Text("Active")
                     .font(Theme.TypeScale.body)
@@ -200,7 +216,7 @@ struct CreateSubscriptionScreen: View {
         .background(Theme.surface)
         .clipShape(RoundedRectangle(cornerRadius: Theme.Metrics.Layout.sectionRadius, style: .continuous))
     }
-
+    
     private func row<Right: View>(label: String, @ViewBuilder right: () -> Right) -> some View {
         HStack {
             Text(label)
@@ -212,7 +228,7 @@ struct CreateSubscriptionScreen: View {
         }
         .frame(height: Theme.Metrics.Row.height)
     }
-
+    
     private var insetDivider: some View {
         Rectangle()
             .fill(Theme.divider)

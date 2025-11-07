@@ -30,7 +30,7 @@ struct DatePickerSheet: View {
             }
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("label_start_date")
+                    Text("Start Date")
                         .font(Theme.TypeScale.title)
                         .foregroundStyle(Theme.baseBlack)
                 }

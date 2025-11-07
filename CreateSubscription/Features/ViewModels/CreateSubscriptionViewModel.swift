@@ -9,6 +9,7 @@
 import Foundation
 import SwiftUI
 
+@MainActor
 final class CreateSubscriptionViewModel: ObservableObject {
     @Published var selectedService: ServiceItem? = nil
     @Published var isActive: Bool = true
@@ -113,7 +114,13 @@ final class CreateSubscriptionViewModel: ObservableObject {
     
     // Category sheet lifecycle
     func openCategoryPicker() {
-        draftSelectedCategory = nil
+        if let sel = selectedCategory {
+            // User already picked something before → preselect that
+            draftSelectedCategory = sel
+        } else {
+            // First open → preselect the default title in `category` ("Subscription")
+            draftSelectedCategory = categories.first { $0.title == category } ?? categories.first
+        }
         showCategoryPicker = true
     }
     
@@ -161,20 +168,20 @@ final class CreateSubscriptionViewModel: ObservableObject {
     @MainActor
     func saveTapped() async {
         guard canSave, let sub = buildSubscription() else {
-            alert = AlertItem(title: "alert_notice",
-                              message: "alert_error_missing_fields")
+            alert = AlertItem(title: "Notice",
+                              message: "Please choose a service and category, and select a frequency.")
             return
         }
         isSaving = true
         defer { isSaving = false }
         do {
             try await repo.save(sub)
-            alert = AlertItem(title: "alert_success",
-                              message: "alert_success_subscription_saved")
+            alert = AlertItem(title: "Success",
+                              message: "Your subscription has been saved successfully.")
             resetAll()
         } catch {
-            alert = AlertItem(title: "alert_error",
-                              message: "alert_error_save_failed")
+            alert = AlertItem(title: "Error",
+                              message: "Could not save. Please try again.")
         }
     }
 
